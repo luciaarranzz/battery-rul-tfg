@@ -1,9 +1,11 @@
 """Siluetas animadas de vehículos (ilustrativas) para el dashboard."""
 
-# Por vehículo: autonomía con batería nueva (supuesto editable), forma de la
+# Por vehículo: datos reales de un modelo (ev-database.org, accedido el 07-12-2026):
+# batería útil (kWh) y consumo homologado WLTP (kWh/100 km); y el dibujo: forma de la
 # carrocería, ventanas, posición de faros y ruedas (x, y, radio).
 CARS = {
     "Urbano": {
+        "modelo": "Dacia Spring Electric 45", "bateria_kwh": 25.0, "consumo_kwh_100km": 13.9,
         "range_km": 250, "front": 362, "rear": 50, "head_y": 100, "tail_y": 92,
         "wheels": [(108, 114, 22), (290, 114, 22)],
         "body": "M50 114 L50 92 Q52 84 64 82 L110 76 Q124 54 160 50 L232 50 Q262 52 284 76 L332 84 Q360 88 362 104 L362 114 Z",
@@ -13,6 +15,7 @@ CARS = {
         ],
     },
     "Berlina": {
+        "modelo": "Tesla Model 3 RWD (Highland)", "bateria_kwh": 60.0, "consumo_kwh_100km": 13.0,
         "range_km": 400, "front": 380, "rear": 22, "head_y": 100, "tail_y": 94,
         "wheels": [(98, 114, 22), (304, 114, 22)],
         "body": "M22 114 L22 98 Q22 90 36 87 L98 80 Q128 54 168 52 L240 52 Q272 54 296 80 L352 87 Q378 91 380 104 L380 114 Z",
@@ -22,6 +25,7 @@ CARS = {
         ],
     },
     "SUV": {
+        "modelo": "Hyundai Kona Electric 64 kWh", "bateria_kwh": 64.0, "consumo_kwh_100km": 14.7,
         "range_km": 450, "front": 378, "rear": 24, "head_y": 98, "tail_y": 84,
         "wheels": [(100, 114, 25), (300, 114, 25)],
         "body": "M24 114 L24 84 Q24 74 36 72 L70 68 L92 44 Q98 38 108 38 L250 38 Q270 40 286 62 L346 76 Q376 82 378 100 L378 114 Z",
@@ -31,6 +35,7 @@ CARS = {
         ],
     },
     "Furgoneta": {
+        "modelo": "Renault Kangoo E-Tech Electric", "bateria_kwh": 45.0, "consumo_kwh_100km": 18.7,
         "range_km": 250, "front": 380, "rear": 28, "head_y": 98, "tail_y": 70,
         "wheels": [(100, 114, 24), (306, 114, 24)],
         "body": "M28 114 L28 40 Q28 32 38 32 L270 32 Q296 34 312 58 L356 78 Q378 84 380 100 L380 114 Z",
@@ -99,3 +104,8 @@ def car_html(kind, theme="light"):
         </g>
       </svg>
     </div>"""
+
+def autonomia_km(tipo, soh):
+    """Autonomía estimada (km): capacidad útil de la batería × SOH / consumo homologado."""
+    coche = CARS.get(tipo, CARS["Urbano"])
+    return coche["bateria_kwh"] * soh / coche["consumo_kwh_100km"]
