@@ -36,30 +36,33 @@ def _escribir_csv(ruta, n_ciclos=5, voltaje_inicial=4.2):
     return ruta
 
 
-def test_sembrar_crea_las_cuentas_el_vehiculo_y_su_historial(conn, tmp_path):
-    csv = _escribir_csv(tmp_path / "historial.csv")
-    assert seed_demo.sembrar(conn, csv) is True
+def test_sembrar_crea_las_cuentas_los_vehiculos_y_su_historial(conn, tmp_path):
+    vehiculos = [
+        ("1234BCD", "Urbano", _escribir_csv(tmp_path / "uno.csv", n_ciclos=5)),
+        ("2345CDF", "SUV", _escribir_csv(tmp_path / "dos.csv", n_ciclos=7)),
+    ]
+    assert seed_demo.sembrar(conn, vehiculos) is True
 
     nombre, contrasena, _ = seed_demo.USUARIO_DEMO
     assert db.verificar_usuario(conn, nombre, contrasena)["rol"] == "usuario"
     nombre, contrasena, _ = seed_demo.ADMIN_DEMO
     assert db.verificar_usuario(conn, nombre, contrasena)["rol"] == "administrador"
 
-    vehiculo = db.obtener_vehiculo(conn, seed_demo.MATRICULA_CON_HISTORIAL)
-    assert vehiculo is not None
-    assert len(db.cargar_ciclos(conn, seed_demo.MATRICULA_CON_HISTORIAL)) == 5
+    assert db.obtener_vehiculo(conn, "1234BCD") is not None
+    assert len(db.cargar_ciclos(conn, "1234BCD")) == 5
+    assert db.obtener_vehiculo(conn, "2345CDF") is not None
+    assert len(db.cargar_ciclos(conn, "2345CDF")) == 7
 
 
 def test_sembrar_dos_veces_no_duplica_nada(conn, tmp_path):
-    csv = _escribir_csv(tmp_path / "historial.csv")
-    assert seed_demo.sembrar(conn, csv) is True
-    assert seed_demo.sembrar(conn, csv) is False
+    vehiculos = [("1234BCD", "Urbano", _escribir_csv(tmp_path / "historial.csv"))]
+    assert seed_demo.sembrar(conn, vehiculos) is True
+    assert seed_demo.sembrar(conn, vehiculos) is False
     assert conn.execute("SELECT COUNT(*) FROM usuarios").fetchone()[0] == 2
 
 
-def test_si_el_csv_no_es_valido_no_se_toca_la_base(conn, tmp_path):
+def test_si_un_csv_no_es_valido_no_se_toca_la_base(conn, tmp_path):
     csv = _escribir_csv(tmp_path / "malo.csv", voltaje_inicial=9.0)  # todos los ciclos se descartan
     with pytest.raises(ValueError, match="no es válido"):
-        seed_demo.sembrar(conn, csv)
+        seed_demo.sembrar(conn, [("1234BCD", "Urbano", csv)])
     assert conn.execute("SELECT COUNT(*) FROM usuarios").fetchone()[0] == 0
-    
