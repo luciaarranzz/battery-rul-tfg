@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
-from cars import CARS, car_html
+from cars import CARS, autonomia_km, car_html
 
 
 CSV_PATH = Path(__file__).resolve().parents[1] / "results" / "predictions.csv"
@@ -59,17 +59,17 @@ bateria_sel = st.selectbox("Batería a mostrar", sorted(filtrado["bateria"].uniq
 una = filtrado[filtrado["bateria"] == bateria_sel].set_index("ciclo")
 rmse_una = np.sqrt((una["error"] ** 2).mean())
 st.caption(f"{bateria_sel} · {una['origen'].iloc[0]} · RMSE {rmse_una:.2f} puntos de SOH")
-tipo = st.selectbox("Tipo de vehículo (ilustrativo)", list(CARS))
+tipo = st.selectbox("Tipo de vehículo (para estimar la autonomía)", list(CARS))
 tema = st.context.theme.type or "light"
 components.html(car_html(tipo, tema), height=190)
 
 soh_final = una["soh_predicho"].iloc[-1]
 estado = "Fin de vida" if soh_final < 80 else "Aviso" if soh_final < 90 else "OK"
-autonomia = CARS[tipo]["range_km"] * soh_final / 100
+autonomia = autonomia_km(tipo, soh_final)
 c1, c2, c3 = st.columns(3)
 c1.metric("SOH predicho (último ciclo)", f"{soh_final:.0f} %", border=True)
 c2.metric("Estado", estado, border=True)
-c3.metric("Autonomía ilustrativa", f"{autonomia:.0f} km", border=True)
+c3.metric("Autonomía estimada", f"{autonomia:.0f} km", border=True)
 
 # Gráfica: SOH real frente a predicho, con el umbral de fin de vida (80 %)
 if tema == "dark":
