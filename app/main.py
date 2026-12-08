@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # para poder impor
 import estilo  # noqa: E402
 from src import db, seed_demo  # noqa: E402
 
-st.set_page_config(page_title="", layout="wide")
+st.set_page_config(page_title="EVcheck", layout="wide")
 
 
 def pagina_login():
@@ -43,7 +43,8 @@ def pagina_login():
             with st.expander("Cuentas de demostración"):
                 for nombre, contrasena, rol in (seed_demo.USUARIO_DEMO, seed_demo.ADMIN_DEMO):
                     st.markdown(f"**{rol.capitalize()}:** `{nombre}` / `{contrasena}`")
-                st.markdown(f"Matrícula de ejemplo con historial: `{seed_demo.MATRICULA_CON_HISTORIAL}`")
+                matriculas = ", ".join(f"`{m}` ({tipo})" for m, tipo, _ in seed_demo.VEHICULOS_DEMO)
+                st.markdown(f"Matrículas de ejemplo: {matriculas}")
 
 
 def main():
