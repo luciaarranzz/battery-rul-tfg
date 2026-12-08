@@ -21,12 +21,16 @@ log = get_logger(__name__)
 
 DEMO_DIR = Path("data/demo")
 BATERIA = "B0036"  # debe ser una batería de test: el modelo no la vio al entrenar
-# (fichero, primer ciclo, último ciclo); los ciclos se numeran desde 1
+# (fichero, batería, primer ciclo, último ciclo); los ciclos se numeran desde 1.
+# Las baterías deben ser de test: el modelo no las vio al entrenar.
 LIMPIOS = [
-    ("demo_vehiculo_nuevo.csv", 1, 60),
-    ("demo_continuacion.csv", 61, 120),
+    ("demo_vehiculo_nuevo.csv", "B0036", 1, 60),
+    ("demo_continuacion.csv", "B0036", 61, 120),
+    ("demo_berlina.csv", "B0018", 1, 70),
+    ("demo_suv.csv", "B0028", 1, 25),
+    ("demo_furgoneta.csv", "B0044", 1, 60),
 ]
-CON_ERRORES = ("demo_con_errores.csv", 1, 12)
+CON_ERRORES = ("demo_con_errores.csv", "B0036", 1, 12)
 
 
 def ciclos_a_muestras(cycles: pd.DataFrame, bateria: str, primero: int, ultimo: int) -> pd.DataFrame:
@@ -68,16 +72,16 @@ def inyectar_errores(df: pd.DataFrame) -> pd.DataFrame:
 
 def main(config_path: str = "configs/config.yaml"):
     cfg = load_config(config_path)
-    if BATERIA not in cfg["data"]["test_batteries"]:
-        raise ValueError(f"{BATERIA} no es una batería de test")
     cycles = DataLoader(cfg).load_cycles()
     DEMO_DIR.mkdir(parents=True, exist_ok=True)
 
     ficheros = {}
-    for nombre, primero, ultimo in LIMPIOS:
-        ficheros[nombre] = ciclos_a_muestras(cycles, BATERIA, primero, ultimo)
-    nombre, primero, ultimo = CON_ERRORES
-    ficheros[nombre] = inyectar_errores(ciclos_a_muestras(cycles, BATERIA, primero, ultimo))
+    for nombre, bateria, primero, ultimo in LIMPIOS:
+        if bateria not in cfg["data"]["test_batteries"]:
+            raise ValueError(f"{bateria} no es una batería de test")
+        ficheros[nombre] = ciclos_a_muestras(cycles, bateria, primero, ultimo)
+    nombre, bateria, primero, ultimo = CON_ERRORES
+    ficheros[nombre] = inyectar_errores(ciclos_a_muestras(cycles, bateria, primero, ultimo))
 
     for nombre, df in ficheros.items():
         ruta = DEMO_DIR / nombre
