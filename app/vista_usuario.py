@@ -2,7 +2,7 @@
 import altair as alt
 import pandas as pd
 import streamlit as st
-from cars import CARS, car_html
+from cars import CARS, autonomia_km, car_html
 
 from src import db, servicio
 from src.data.bms_csv import COLUMNAS, procesar_csv
@@ -89,12 +89,12 @@ def mostrar_historial(conn, matricula: str, tipo: str):
 
     soh_actual = historial["soh_predicho"].iloc[-1]
     rul = estimar_rul(historial["ciclo"], historial["soh_predicho"])
-    autonomia = CARS.get(tipo, CARS["Urbano"])["range_km"] * soh_actual / 100
+    autonomia = autonomia_km(tipo, soh_actual)
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("SOH estimado", f"{soh_actual:.0f} %", border=True)
     c2.metric("Estado", servicio.estado_bateria(soh_actual), border=True)
-    c3.metric("Autonomía ilustrativa", f"{autonomia:.0f} km", border=True)
+    c3.metric("Autonomía estimada", f"{autonomia:.0f} km", border=True)
     restantes = "—" if rul.ciclos_restantes is None else f"{rul.ciclos_restantes:.0f}"
     c4.metric(f"Ciclos hasta el {EOL_SOH:.0f} %", restantes, border=True)
     st.caption(rul.mensaje)
