@@ -93,7 +93,7 @@ Entra con `admin`: se abre el panel de monitorización con la comparación de mo
 
 ### Reiniciar los datos de demostración
 
-Cierra la aplicación, borra el fichero `data/app.db` y vuelve a arrancarla: se regenera con las cuentas y el vehículo de demostración.
+Cierra la aplicación, borra el fichero `data/app.db` y vuelve a arrancarla: se regenera con las cuentas y los cuatro vehículos de demostración.
 
 ### Formato del CSV de lecturas
 
