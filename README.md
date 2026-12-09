@@ -82,7 +82,7 @@ Las cuentas y las matrículas de demostración son ficticias.
 
 ### Vista de usuario
 
-1. Entra con `usuario_demo` e introduce la matrícula `1234BCD`. Es un vehículo con historial de 60 ciclos: se muestran el SOH estimado, el estado, la autonomía ilustrativa y la gráfica de degradación.
+1. Entra con `demo` e introduce la matrícula `1234BCD`. Es un vehículo urbano con historial de 60 ciclos: se muestran el SOH estimado, el estado, la autonomía estimada y la gráfica de degradación.
 2. Sube `data/demo/demo_continuacion.csv` (ciclos 61 a 120 del mismo vehículo) y pulsa **Guardar lecturas y calcular**. El historial pasa a 120 ciclos y aparece una estimación de la RUL.
 3. Cierra sesión, entra de nuevo y prueba una matrícula nueva, por ejemplo `5678XYZ`. Al no tener historial, la aplicación pide directamente el CSV: sube `data/demo/demo_vehiculo_nuevo.csv`.
 4. Con otra matrícula nueva, sube `data/demo/demo_con_errores.csv` para ver los avisos de validación (ciclos que faltan, valores fuera de rango, muestras insuficientes y filas descartadas). Usa una matrícula nueva porque estos ciclos sustituyen a los que ya estén guardados.
