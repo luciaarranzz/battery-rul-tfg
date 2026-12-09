@@ -77,8 +77,8 @@ Las cuentas y la matrícula de demostración son ficticias.
 
 | Cuenta | Usuario | Contraseña |
 |---|---|---|
-| Usuario | `usuario_demo` | `demo-usuario-2026` |
-| Administrador | `admin_demo` | `demo-admin-2026` |
+| Usuario | `demo` | `demo2026` |
+| Administrador | `admin` | `admin2026` |
 
 ### Vista de usuario
 
