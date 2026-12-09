@@ -73,7 +73,7 @@ python -m src.make_demo_csv          # genera los CSV de demostración
 
 ## 🧪 Cómo probar la aplicación
 
-Las cuentas y la matrícula de demostración son ficticias.
+Las cuentas y las matrículas de demostración son ficticias.
 
 | Cuenta | Usuario | Contraseña |
 |---|---|---|
