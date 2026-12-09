@@ -25,3 +25,4 @@ results/*
 .idea/
 .DS_Store
 data/app.db
+.coverage
