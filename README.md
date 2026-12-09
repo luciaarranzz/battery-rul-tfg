@@ -89,7 +89,7 @@ Las cuentas y las matrículas de demostración son ficticias.
 
 ### Vista de administrador
 
-Entra con `admin_demo`: se abre el panel de monitorización con la comparación de modelos sobre las baterías de test.
+Entra con `admin`: se abre el panel de monitorización con la comparación de modelos sobre las baterías de test.
 
 ### Reiniciar los datos de demostración
 
