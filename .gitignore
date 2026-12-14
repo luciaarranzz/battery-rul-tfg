@@ -18,6 +18,7 @@ data/processed/*
 
 # Resultados generados
 results/*
+!results/predictions.csv
 !results/.gitkeep
 
 # Editor / SO
