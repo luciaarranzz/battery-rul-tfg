@@ -19,8 +19,6 @@ Incluye una **aplicación web** en Streamlit con dos vistas según el rol de la 
 
 Trabajo de Fin de Grado del Grado en Ingeniería Informática, Universidad de Burgos.
 
-> ⚠️ Los modelos se han entrenado con datos de laboratorio de celdas NASA, no con lecturas de un BMS real. La aplicación es un **simulador** que muestra cómo funcionaría el sistema, no una herramienta de diagnóstico de vehículos.
-
 ## 🚀 Despliegue
 
 ### Requisitos previos
