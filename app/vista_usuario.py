@@ -83,7 +83,7 @@ def grafica(historial: pd.DataFrame):
         f"Línea continua: SOH estimado por el modelo. Discontinua: tendencia de los últimos "
         f"{VENTANA} ciclos. Roja: fin de vida ({EOL_SOH:.0f} %)."
     )
-    
+
 def grafica_indicador(historial: pd.DataFrame, etiquetas: dict, titulo_y: str):
     """Gráfica de uno o más indicadores por ciclo. `etiquetas` mapea columna -> nombre."""
     if (st.context.theme.type or "light") == "dark":
@@ -137,19 +137,40 @@ def mostrar_historial(conn, matricula: str, tipo: str):
 
     grafica(historial)
     with st.expander("Historial de mediciones"):
-        tabla = historial.rename(
-            columns={
-                "ciclo": "Ciclo",
-                "soh_predicho": "SOH estimado (%)",
-                "discharge_duration": "Duración de la descarga (s)",
-                "charge_time": "Duración de la carga (s)",
-                "t_mean": "Temperatura media (°C)",
-                "t_max": "Temperatura máxima (°C)",
-            }
-        )[["Ciclo", "SOH estimado (%)", "Duración de la descarga (s)", "Duración de la carga (s)",
-           "Temperatura media (°C)", "Temperatura máxima (°C)"]]
-        st.dataframe(tabla.round(2), width="stretch", hide_index=True)
-
+        t_descarga, t_carga, t_temp, t_tabla = st.tabs(
+            ["Descarga", "Carga", "Temperatura", "Tabla"]
+        )
+        with t_descarga:
+            grafica_indicador(
+                historial,
+                {"discharge_duration": "Duración de la descarga"},
+                "Duración de la descarga (s)",
+            )
+        with t_carga:
+            grafica_indicador(
+                historial,
+                {"charge_time": "Duración de la carga"},
+                "Duración de la carga (s)",
+            )
+        with t_temp:
+            grafica_indicador(
+                historial,
+                {"t_mean": "Temperatura media", "t_max": "Temperatura máxima"},
+                "Temperatura (°C)",
+            )
+        with t_tabla:
+            tabla = historial.rename(
+                columns={
+                    "ciclo": "Ciclo",
+                    "soh_predicho": "SOH estimado (%)",
+                    "discharge_duration": "Duración de la descarga (s)",
+                    "charge_time": "Duración de la carga (s)",
+                    "t_mean": "Temperatura media (°C)",
+                    "t_max": "Temperatura máxima (°C)",
+                }
+            )[["Ciclo", "SOH estimado (%)", "Duración de la descarga (s)", "Duración de la carga (s)",
+               "Temperatura media (°C)", "Temperatura máxima (°C)"]]
+            st.dataframe(tabla.round(2), width="stretch", hide_index=True)
 
 def subir_lecturas(conn, usuario: dict, matricula: str, tipo: str):
     st.subheader("Subir lecturas del BMS")
