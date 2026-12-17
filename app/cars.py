@@ -1,4 +1,4 @@
-"""Siluetas animadas de vehículos (ilustrativas) para el dashboard."""
+"""Siluetas animadas de vehículos y datos de sus modelos de referencia."""
 
 # Por vehículo: datos reales de un modelo (ev-database.org, accedido el 07-12-2026):
 # batería útil (kWh) y consumo homologado WLTP (kWh/100 km); y el dibujo: forma de la
@@ -109,3 +109,13 @@ def autonomia_km(tipo, soh):
     """Autonomía estimada (km): capacidad útil de la batería × SOH / consumo homologado."""
     coche = CARS.get(tipo, CARS["Urbano"])
     return coche["bateria_kwh"] * soh / coche["consumo_kwh_100km"]
+
+def ficha(tipo):
+    """Datos del modelo de referencia de un tipo de vehículo, para mostrarlos en la interfaz."""
+    coche = CARS.get(tipo, CARS["Urbano"])
+    return {
+        "modelo": coche["modelo"],
+        "bateria_kwh": coche["bateria_kwh"],
+        "consumo_wh_km": coche["consumo_kwh_100km"] * 10,
+        "autonomia_nueva_km": autonomia_km(tipo, 100),
+    }
