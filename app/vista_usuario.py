@@ -19,14 +19,12 @@ def modelo_guardado():
 def pedir_matricula() -> str | None:
     """Pide la matrícula y la devuelve normalizada, o None si falta o no es válida."""
     with st.form("form_matricula"):
-        entrada = st.text_input(
+        st.text_input(
             "Introduce la matrícula de tu vehículo",
-            value=st.session_state.get("matricula_actual", ""),
+            key="matricula_actual",
             placeholder="1234 BCD",
         )
-        enviado = st.form_submit_button("Continuar", type="primary")
-    if enviado:
-        st.session_state["matricula_actual"] = entrada
+        st.form_submit_button("Continuar", type="primary")
 
     texto = st.session_state.get("matricula_actual", "")
     if not texto:
@@ -37,7 +35,7 @@ def pedir_matricula() -> str | None:
     except ValueError as exc:
         st.error(str(exc))
         return None
-
+    
 def mostrar_ficha(tipo: str):
     """Ficha del modelo de referencia del tipo de vehículo."""
     datos = ficha(tipo)
@@ -85,7 +83,34 @@ def grafica(historial: pd.DataFrame):
         f"Línea continua: SOH estimado por el modelo. Discontinua: tendencia de los últimos "
         f"{VENTANA} ciclos. Roja: fin de vida ({EOL_SOH:.0f} %)."
     )
-
+    
+def grafica_indicador(historial: pd.DataFrame, etiquetas: dict, titulo_y: str):
+    """Gráfica de uno o más indicadores por ciclo. `etiquetas` mapea columna -> nombre."""
+    if (st.context.theme.type or "light") == "dark":
+        colores = ["#FFB020", "#ECEAE4"]
+    else:
+        colores = ["#6C4BD8", "#1F1B3A"]
+    datos = historial.melt(
+        id_vars="ciclo", value_vars=list(etiquetas), var_name="serie", value_name="valor"
+    )
+    datos["serie"] = datos["serie"].map(etiquetas)
+    grafico = (
+        alt.Chart(datos)
+        .mark_line(strokeWidth=2.5)
+        .encode(
+            x=alt.X("ciclo:Q", title="Ciclo"),
+            y=alt.Y("valor:Q", title=titulo_y, scale=alt.Scale(zero=False)),
+            color=alt.Color(
+                "serie:N",
+                title=None,
+                scale=alt.Scale(domain=list(etiquetas.values()), range=colores[: len(etiquetas)]),
+                legend=alt.Legend(orient="top"),
+            ),
+            tooltip=["serie", "ciclo", alt.Tooltip("valor:Q", format=".1f", title="Valor")],
+        )
+        .properties(height=260)
+    )
+    st.altair_chart(grafico, width="stretch")
 
 def mostrar_historial(conn, matricula: str, tipo: str):
     try:
