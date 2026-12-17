@@ -52,6 +52,7 @@ def mostrar_ficha(tipo: str):
 def mostrar_coche(tipo: str):
     tema = st.context.theme.type or "light"
     st.iframe(car_html(tipo, tema), height=200)
+    mostrar_ficha(tipo)
 
 
 def grafica(historial: pd.DataFrame):
