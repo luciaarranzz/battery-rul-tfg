@@ -2,7 +2,7 @@
 import altair as alt
 import pandas as pd
 import streamlit as st
-from cars import CARS, autonomia_km, car_html
+from cars import CARS, autonomia_km, car_html, ficha
 
 from src import db, servicio
 from src.data.bms_csv import COLUMNAS, procesar_csv
@@ -38,6 +38,16 @@ def pedir_matricula() -> str | None:
         st.error(str(exc))
         return None
 
+def mostrar_ficha(tipo: str):
+    """Ficha del modelo de referencia del tipo de vehículo."""
+    datos = ficha(tipo)
+    with st.container(border=True):
+        st.markdown(f"**{datos['modelo']}**")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Batería útil", f"{datos['bateria_kwh']:.1f} kWh")
+        c2.metric("Consumo", f"{datos['consumo_wh_km']:.0f} Wh/km")
+        c3.metric("Autonomía con batería nueva", f"{datos['autonomia_nueva_km']:.0f} km")
+        st.caption("Modelo de referencia; datos de EV Database.")
 
 def mostrar_coche(tipo: str):
     tema = st.context.theme.type or "light"
