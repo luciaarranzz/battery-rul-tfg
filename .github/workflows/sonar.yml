@@ -1,0 +1,35 @@
+name: Pruebas y SonarCloud
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  analisis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          grep -v -E "^(torch|shap)" requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt pytest-cov
+
+      - name: Ejecutar las pruebas y medir la cobertura
+        run: pytest --cov=src --cov-report=xml
+
+      - name: Enviar el análisis a SonarCloud
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
