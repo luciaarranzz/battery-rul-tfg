@@ -29,7 +29,7 @@ jobs:
         run: pytest --cov=src --cov-report=xml
 
       - name: Enviar el análisis a SonarCloud
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
